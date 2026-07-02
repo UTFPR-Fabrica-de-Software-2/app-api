@@ -83,3 +83,19 @@ export class MeResponseDto {
   })
   me: UserResponseDto;
 }
+
+export class SingleUserResponseDto {
+  @ApiProperty({
+    description: "Dados do usuário consultado",
+    type: UserResponseDto,
+  })
+  user: UserResponseDto;
+}
+
+export class UsersListResponseDto {
+  @ApiProperty({
+    description: "Lista de todos os usuários",
+    type: [UserResponseDto],
+  })
+  users: UserResponseDto[];
+}

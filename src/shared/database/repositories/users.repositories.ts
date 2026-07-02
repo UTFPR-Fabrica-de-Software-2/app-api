@@ -17,4 +17,12 @@ export class UsersRepository {
   update(updateDto: Prisma.UserUpdateArgs) {
     return this.prismaService.user.update(updateDto);
   }
+
+  findMany(findManyDto: Prisma.UserFindManyArgs) {
+    return this.prismaService.user.findMany(findManyDto);
+  }
+
+  delete(deleteDto: Prisma.UserDeleteArgs) {
+    return this.prismaService.user.delete(deleteDto);
+  }
 }

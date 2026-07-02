@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
@@ -51,5 +52,51 @@ export class UsersService {
     });
 
     return { me: user };
+  }
+
+  async findAllUsers() {
+    const users = await this.usersRepo.findMany({
+      orderBy: { createdAt: "asc" },
+      omit: { password: true },
+    });
+
+    return { users };
+  }
+
+  async findUserById(userId: string) {
+    const user = await this.usersRepo.findUnique({
+      where: { id: userId },
+      omit: { password: true },
+    });
+
+    if (!user) throw new NotFoundException("User not found");
+
+    return { user };
+  }
+
+  async deleteUser(adminId: string, userIdToDelete: string) {
+    const admin = await this.usersRepo.findUnique({
+      where: { id: adminId },
+      select: { role: true },
+    });
+
+    if (!admin || admin.role !== "admin") {
+      throw new ForbiddenException(
+        "Acesso negado. Apenas administradores podem excluir usuários.",
+      );
+    }
+
+    const userToDelete = await this.usersRepo.findUnique({
+      where: { id: userIdToDelete },
+      select: { id: true },
+    });
+
+    if (!userToDelete) throw new NotFoundException("User not found");
+
+    await this.usersRepo.delete({
+      where: { id: userIdToDelete },
+    });
+
+    return null;
   }
 }

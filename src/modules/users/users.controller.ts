@@ -1,7 +1,10 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Req,
@@ -21,7 +24,11 @@ import type { Request } from "express";
 import { UsersService } from "./users.service";
 import { ActiveUserId } from "src/shared/decorators/ActiveUserId";
 import { UpdateMeDto } from "./dto/update-me.dto";
-import { MeResponseDto } from "./dto/user-response.dto";
+import {
+  MeResponseDto,
+  SingleUserResponseDto,
+  UsersListResponseDto,
+} from "./dto/user-response.dto";
 import {
   buildUploadedFileUrl,
   createImageUploadOptions,
@@ -115,5 +122,64 @@ export class UsersController {
     const avatarUrl = buildUploadedFileUrl(request, "profiles", file);
 
     return this.usersService.updateUser(userId, { avatarUrl });
+  }
+
+  @Get()
+  @ApiOperation({ summary: "Obter lista de todos os usuários" })
+  @ApiResponse({
+    status: 200,
+    description: "Lista de usuários retornada com sucesso.",
+    type: UsersListResponseDto,
+  })
+  @ApiResponse({
+    status: 401,
+    description: "Não autorizado. Token de autenticação ausente ou inválido.",
+  })
+  findAll() {
+    return this.usersService.findAllUsers();
+  }
+
+  @Get("/:id")
+  @ApiOperation({ summary: "Obter dados de um usuário específico por ID" })
+  @ApiResponse({
+    status: 200,
+    description: "Retorna as informações do usuário com sucesso.",
+    type: SingleUserResponseDto,
+  })
+  @ApiResponse({
+    status: 401,
+    description: "Não autorizado. Token de autenticação ausente ou inválido.",
+  })
+  @ApiResponse({
+    status: 404,
+    description: "Usuário não encontrado.",
+  })
+  findOne(@Param("id", ParseUUIDPipe) id: string) {
+    return this.usersService.findUserById(id);
+  }
+
+  @Delete("/:id")
+  @ApiOperation({ summary: "Deletar um usuário (Apenas administradores)" })
+  @ApiResponse({
+    status: 200,
+    description: "Usuário deletado com sucesso.",
+  })
+  @ApiResponse({
+    status: 401,
+    description: "Não autorizado. Token de autenticação ausente ou inválido.",
+  })
+  @ApiResponse({
+    status: 403,
+    description: "Acesso negado. Apenas administradores podem excluir usuários.",
+  })
+  @ApiResponse({
+    status: 404,
+    description: "Usuário não encontrado.",
+  })
+  remove(
+    @ActiveUserId() adminId: string,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
+    return this.usersService.deleteUser(adminId, id);
   }
 }
